@@ -369,6 +369,24 @@ svg.art{display:block;width:100%;height:100%;overflow:visible}
 .sent{font:700 clamp(24px,6vmin,46px) var(--f-display);color:var(--ink);background:#fff;border-radius:24px;padding:14px 20px;box-shadow:0 6px 0 var(--sky2);max-width:92%;line-height:1.3}
 .sent u{display:inline-block;min-width:3.2em;border-bottom:5px solid var(--purple);text-decoration:none;color:var(--purple)}
 .sent b{color:var(--purple)}
+/* ---- content update: stories, word order, coins, fractions ---- */
+.story{font:600 clamp(20px,4.6vmin,36px) var(--f-display);line-height:1.35;color:var(--ink);background:#fff;border-radius:24px;padding:14px 18px;box-shadow:0 6px 0 var(--sky2);max-width:94%;text-align:left}
+.wslots{flex-wrap:wrap;justify-content:center;gap:8px;max-width:96%}
+.wslots .slot{width:auto;min-width:clamp(54px,14vmin,110px);height:clamp(48px,11vmin,84px);padding:0 10px;font-size:clamp(20px,5vmin,40px);white-space:nowrap}
+.tile.wtile{width:auto;min-width:clamp(70px,16vmin,150px);height:clamp(58px,13vmin,100px);font-size:clamp(22px,5.6vmin,44px);padding:0 14px}
+.coinrow{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
+.coinrow svg.coin{width:clamp(44px,12vmin,86px);height:auto}
+.coinrow.sm svg.coin{width:clamp(28px,8vmin,50px)}
+.tile.grp .coinrow{padding:2px;gap:2px}
+.tile.grp .coinrow svg.coin{width:clamp(34px,10vmin,58px);height:auto}
+.tile.grp:has(.coinrow){width:clamp(150px,40vmin,300px)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;font-family:var(--f-display);font-weight:700}
+.fr b{font-size:1em;font-weight:700}
+.fr i{display:block;width:1.2em;height:.1em;background:currentColor;margin:.08em 0;border-radius:2px}
+.fig-big svg.fig{width:clamp(110px,30vmin,240px);height:auto}
+.tile.emoji svg.fig{width:80%;height:80%}
+.tally{max-width:80vw}
+.qprompt .fr{font-size:1em;margin:0 .15em}
 </style>
 
 <div id="app"></div>
@@ -1462,7 +1480,11 @@ function hintStep(q){
   if(st===0){sayParts(q.say);react('nudge')}
   else{
     R.hinted=true;
-    if(q.kind==='build'){
+    if(q.kind==='order'){
+      const need=q.words[R.pos],t=[...document.querySelectorAll('.wtile')].find(x=>x.dataset.w===need&&!x.classList.contains('used'));
+      if(t)t.classList.add('hint');
+      react('nudge');
+    }else if(q.kind==='build'){
       const need=q.word[R.pos],t=[...document.querySelectorAll('.tile')].find(x=>x.dataset.l===need&&!x.classList.contains('used'));
       if(t)t.classList.add('hint');
       if(st===2)sayParts([{sound:need}]);
@@ -1625,14 +1647,14 @@ function makeQ(){
   }else{
     let best=null,bestAge=1e9;
     for(let t=0;t<40;t++){
-      const c=GEN[id](lv),at=R.used.includes(c.key)?-2:seen.indexOf(c.key);
+      const c=GEN[id](lv),fk=c.fp||c.key,at=R.used.includes(fk)?-2:seen.indexOf(fk);
       if(at===-1){best=c;break}
       const age=at===-2?1e8:at;if(age<bestAge){bestAge=age;best=c}
     }
     q=best;
   }
-  R.used.push(q.key);
-  const at=seen.indexOf(q.key);if(at>=0)seen.splice(at,1);seen.push(q.key);while(seen.length>SEEN_CAP)seen.shift();
+  const fk=q.fp||q.key;R.used.push(fk);
+  const at=seen.indexOf(fk);if(at>=0)seen.splice(at,1);seen.push(fk);while(seen.length>SEEN_CAP)seen.shift();
   return q;
 }
 function renderQ(){
@@ -1643,10 +1665,13 @@ function renderQ(){
   if(q.kind==='trace')ch='';
   else if(q.kind==='build'){
     ch=q.tiles.map((t,i)=>{const [c,cd]=pal(R.paletteShift+i);return `<button class="tile sm" data-act="btile" data-l="${t}" style="--c:${c};--cd:${cd}">${t}</button>`}).join('');
+  }else if(q.kind==='order'){
+    ch=q.tiles.map((t,i)=>{const [c,cd]=pal(R.paletteShift+i);return `<button class="tile word wtile" data-act="otile" data-i="${t.i}" data-w="${esc(t.w)}" style="--c:${c};--cd:${cd}">${esc(t.w)}</button>`}).join('');
   }else{
     ch=q.choices.map((c,i)=>{const [bg,bd]=c.bg||pal(R.paletteShift+i);return `<button class="tile ${c.emoji?'emoji':''} ${c.word?'word':''} ${c.grp?'grp':''}" data-act="ans" data-i="${i}" style="--c:${bg};--cd:${bd}">${c.html}</button>`}).join('');
   }
-  const slots=q.kind==='build'?`<div class="slots" id="slots">${q.word.split('').map(()=>'<div class="slot"></div>').join('')}</div>`:'';
+  const slots=q.kind==='build'?`<div class="slots" id="slots">${q.word.split('').map(()=>'<div class="slot"></div>').join('')}</div>`
+    :q.kind==='order'?`<div class="slots wslots" id="slots">${q.words.map(()=>'<div class="slot"></div>').join('')}</div>`:'';
   const lname=Object.fromEntries(Object.entries(LNAME).map(([k,v])=>[v,k.toUpperCase()])),sy=(q.say||[]).filter(x=>typeof x==='string'||(x&&x.sound));
   const ptxt=q.ptext!==undefined?q.ptext:sy.map((x,i)=>typeof x!=='string'?`<b>${esc(x.sound.toUpperCase())}</b>`:/letter$/i.test(sy[i-1]||'')&&lname[x.toLowerCase()]?`<b>${lname[x.toLowerCase()]}</b>`:esc(x)).join(' ').trim();
   render(`<div class="topbar">${ibtn('leave',ICON.back,'Back')}<div class="pips">${pips}</div><div class="buddy" id="buddy">${princessSVG('n',{head:true})}</div>${ibtn('replay',ICON.speaker,'Hear again')}</div>
@@ -1674,7 +1699,7 @@ function showToast(html){
 }
 /* soft timer: only on the top level, never a fail state. Beating it counts toward a speedy bonus. */
 function startTimer(q){
-  if(R.quiz||!S.timer||(R.level<2&&!R.timed)||q.kind==='trace'||q.kind==='build')return;
+  if(R.quiz||!S.timer||(R.level<2&&!R.timed)||q.kind==='trace'||q.kind==='build'||q.kind==='order')return;
   const sec=q.counting?Math.max(R.tsec?R.tsec+4:14,q.counting*1.6):(R.tsec||12);R.t0=Date.now();R.tlim=sec*1000;
   const st=document.querySelector('.stage');if(st)st.insertAdjacentHTML('afterbegin',`<div class="timer" aria-hidden="true"><i style="animation-duration:${sec}s"></i></div>`);
 }
@@ -1696,6 +1721,8 @@ async function endQ(){
   const me=R;
   if(q.kind==='build'){
     await sayParts([...q.word.split('').flatMap(l=>[{sound:l},120]),250,q.word+'!',praise()]);
+  }else if(q.kind==='order'){
+    await sayParts([q.words.join(' '),praise()]);
   }else{
     const pr=praise(),ms=[3,5,8,12].includes(R.combo)&&!R.quiz?`${R.combo} in a row! `:'';bubble(ms+pr);await sayParts([ms+pr]);
   }
@@ -1726,6 +1753,21 @@ function buildTile(btn){
   }else{
     R.miss++;react('no');btn.style.animation='shake .4s';setTimeout(()=>btn.style.animation='',420);sfx.no();
     if(R.miss>=2){const good=[...document.querySelectorAll('.tile')].find(t=>t.dataset.l===need&&!t.classList.contains('used'));if(good)good.classList.add('hint')}
+    const o=oopsLine();bubble(o);sayParts([o]);
+  }
+}
+function orderTile(btn){
+  if(R.lock)return;const q=R.cur,need=q.words[R.pos],w=btn.dataset.w;
+  if(w===need){
+    const slot=$('#slots').children[R.pos];const [c,cd]=pal(R.paletteShift+R.pos);
+    slot.textContent=w;slot.classList.add('on');slot.style.cssText=`--c:${c};--cd:${cd}`;
+    btn.classList.add('used');btn.classList.remove('hint');sfx.pop();R.pos++;
+    document.querySelectorAll('.tile.hint').forEach(t=>t.classList.remove('hint'));
+    sayParts([w]);
+    if(R.pos>=q.words.length){R.lock=true;endQ()}
+  }else{
+    R.miss++;react('no');btn.style.animation='shake .4s';setTimeout(()=>btn.style.animation='',420);sfx.no();
+    if(R.miss>=2){const good=[...document.querySelectorAll('.wtile')].find(t=>t.dataset.w===need&&!t.classList.contains('used'));if(good)good.classList.add('hint')}
     const o=oopsLine();bubble(o);sayParts([o]);
   }
 }
@@ -2133,6 +2175,7 @@ app.addEventListener('click',e=>{
    case 'replay':if(R&&R.cur)sayParts(R.cur.say);break;
    case 'ans':answer(+t.dataset.i);break;
    case 'btile':buildTile(t);break;
+   case 'otile':orderTile(t);break;
    case 'count':countObj(t);break;
    case 'hello':{const w=nameOf(arg);sayParts(w.say);t.animate&&t.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:400});break}
    case 'testvoice':sayParts(["Hello! Let's learn some letters and numbers.",{sound:'b'},{sound:'s'}]);break;
@@ -2169,3 +2212,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSay();
 
 if(S.name)screenSplash();else screenSetup();
 </script>
+<script src="content.js"></script>
+<script src="activities.js"></script>
