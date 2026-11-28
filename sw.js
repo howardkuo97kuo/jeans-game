@@ -1,5 +1,5 @@
 /* offline cache: network first so updates arrive, cached copy when there is no connection */
-const CACHE='blockpals-v8',CORE=['block-pals.html','content.js','activities.js','rewards.js','clips.json','icon.svg','art/princess.png','art/princess-head.png','manifest.json'];
+const CACHE='blockpals-v9',CORE=['block-pals.html','content.js','activities.js','rewards.js','extras.js','clips.json','icon.svg','art/princess.png','art/princess-head.png','manifest.json','art/icon-180.png','art/icon-192.png','art/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
