@@ -507,9 +507,40 @@ const picFor=(L,sound)=>{const l=LP[L],n=sound&&SOUND_OK[L]!==undefined?Math.max
 const OBJ=['apple','fish','star','car','flower','ladybug','ball','cake'];
 
 /* ---------- storage ---------- */
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const KEY='blockpals.v1';
-const defaults=()=>({name:'',stickers:{},newStickers:[],perfects:0,breakMin:15,breakLen:2,days:{},hints:true,music:true,musicVol:0.5,unlockAll:false,unlocked:[],act:{},timer:true,bestCombo:0,dress:0,stars:0,giftDay:'',missing:{}});
-function load(){try{return Object.assign(defaults(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return defaults()}}
+const SAVE_VER=2;
+/* Save format: ONE key (blockpals.v1) that has never been renamed. Old fields are never removed or renamed; every new field is added here with a safe default,
+   and load() merges "defaults + whatever was saved", so an older save keeps every value it had. migrate() only fills in new fields. */
+const defaults=()=>({name:'',stickers:{},newStickers:[],perfects:0,breakMin:15,breakLen:2,days:{},hints:true,music:true,musicVol:0.5,unlockAll:false,unlocked:[],act:{},timer:true,bestCombo:0,dress:0,stars:0,giftDay:'',missing:{},
+  /* added in v2 */
+  ver:SAVE_VER,seen:{},bricks:0,cplaced:0,castles:0,login:{last:'',cur:0,best:0,got:[]},wk:{id:'',rounds:0,perfects:0,q:0,acts:[],days:[],master:0,boss:0,done:[]},trophies:[],accs:[],acc:'',master:{},boss:{wins:0,last:''},rareSeen:0});
+function load(){
+  let raw=null,saved={};
+  try{raw=localStorage.getItem(KEY);saved=JSON.parse(raw)||{}}catch(e){saved={}}
+  if(!saved||typeof saved!=='object'||Array.isArray(saved))saved={};
+  const s=Object.assign(defaults(),saved);
+  try{migrate(s,saved,raw)}catch(e){}
+  return s;
+}
+function migrate(s,saved,raw){
+  /* the first time a v1 save is opened by this version, keep an untouched copy of it next to the real one */
+  if(raw&&!saved.ver){try{if(!localStorage.getItem(KEY+'.v1backup'))localStorage.setItem(KEY+'.v1backup',raw)}catch(e){}}
+  const d=defaults();
+  ['login','wk','boss'].forEach(k=>{if(!s[k]||typeof s[k]!=='object')s[k]=d[k];else for(const f in d[k])if(s[k][f]===undefined)s[k][f]=d[k][f]});
+  ['seen','master','missing','act','days','stickers'].forEach(k=>{if(!s[k]||typeof s[k]!=='object')s[k]=d[k]||{}});
+  ['trophies','accs','unlocked','newStickers'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
+  if(!saved.ver){
+    /* first open after the update: welcome bricks for the castle from rounds she has already finished, and her play streak carries into the login streak */
+    let rounds=0;for(const id in s.act)rounds+=(s.act[id]&&s.act[id].rounds)||0;
+    s.bricks=Math.max(s.bricks||0,Math.min(rounds,40));
+    const days=s.days||{};let n=0;const dt=new Date();if(!(days[dayKey(dt)]&&days[dayKey(dt)].q))dt.setDate(dt.getDate()-1);
+    while(days[dayKey(dt)]&&days[dayKey(dt)].q){n++;dt.setDate(dt.getDate()-1)}
+    s.login.cur=n;s.login.best=Math.max(s.login.best||0,n);s.login.last=n?(days[dayKey()]&&days[dayKey()].q?dayKey():dayKey(new Date(Date.now()-864e5))):'';
+    s.login.got=[];for(const m of [2,3,5,7,10,14,21,30])if(m<=n)s.login.got.push(m); /* milestones she already passed are not handed out again */
+  }
+  s.ver=SAVE_VER;
+}
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 let S=load(); let storageOk=true;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOk=true}catch(e){storageOk=false}}
@@ -1373,10 +1404,18 @@ const ACT_NAME={ttime:'Read the Clock',tmatch:'Find the Clock',anames:'Name the 
 /* ---------- round engine ---------- */
 let R=null;
 function pickBuddy(){const ls=S.unlocked.filter(k=>k[0]==='L').map(k=>k.slice(2));return ls.length?pick(ls):pick(['B','C','M','S'])}
+/* weak spots: things she missed (a.weak) plus anything she gets right first time less than 60% of the time after two or more tries */
+function weakKeys(id){
+  const a=A(id),out=[],add=k=>{if(!out.includes(k))out.push(k)};
+  (a.weak||[]).forEach(add);
+  const items=a.items||{};
+  Object.keys(items).filter(k=>items[k].n>=2&&items[k].ok/items[k].n<.6).sort((x,y)=>items[x].ok/items[x].n-items[y].ok/items[y].n).forEach(add);
+  return out;
+}
 function startRound(id,force){
   if(!force&&breakDue()){screenBreak();return}
   const a=A(id),total=8;
-  const rev=shuffle(a.weak).slice(0,2).map(key=>({key,review:true}));
+  const wk=weakKeys(id),rev=shuffle(wk.slice(0,6)).slice(0,wk.length>=5?3:2).map(key=>({key,review:true}));
   let items=Array.from({length:total-rev.length},()=>({key:null}));
   const slots=shuffle([2,3,4,5,6,7]).slice(0,rev.length).sort();
   rev.forEach((r,i)=>items.splice(slots[i],0,r));
@@ -1575,12 +1614,29 @@ function initTrace(q){
   const up=()=>{drag=false;active=null;trail=[];lastP=null};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 }
+/* no repeats: the keys of recent questions are remembered per activity and level (oldest first); a new question is drawn until one that has not been seen turns up.
+   When a small bank is used up, the one seen longest ago comes back first. */
+const SEEN_CAP=140;
 function makeQ(){
-  const it=R.items[R.i];let q;
-  try{q=GEN[R.id](R.level,it.key||undefined)}catch(e){q=GEN[R.id](R.level)}
+  const it=R.items[R.i],id=R.id,lv=R.level;let q;
+  S.seen=S.seen||{};const sk=id+':'+lv,seen=S.seen[sk]||(S.seen[sk]=[]);R.used=R.used||[];
+  if(it.key){
+    try{q=GEN[id](lv,it.key)}catch(e){q=GEN[id](lv)}
+  }else{
+    let best=null,bestAge=1e9;
+    for(let t=0;t<40;t++){
+      const c=GEN[id](lv),at=R.used.includes(c.key)?-2:seen.indexOf(c.key);
+      if(at===-1){best=c;break}
+      const age=at===-2?1e8:at;if(age<bestAge){bestAge=age;best=c}
+    }
+    q=best;
+  }
+  R.used.push(q.key);
+  const at=seen.indexOf(q.key);if(at>=0)seen.splice(at,1);seen.push(q.key);while(seen.length>SEEN_CAP)seen.shift();
   return q;
 }
 function renderQ(){
+  if(R.mix){const m=R.items[R.i];R.id=m.id;R.level=m.level}
   const q=R.cur=makeQ();R.miss=0;R.lock=false;R.pos=0;R.counted=0;R.hinted=false;R.hintStage=0;
   const pips=R.marks.map((m,i)=>`<i class="pip ${m||''} ${i===R.i?'now':''}"></i>`).join('');
   let ch;
@@ -1605,7 +1661,7 @@ function renderQ(){
 }
 /* ---------- in-round difficulty: 3 first-try answers in a row move up a level, 2 misses in a row move down one ---------- */
 function adaptLevel(first){
-  if(R.quiz)return;
+  if(R.quiz||R.mix)return;
   const a=A(R.id);
   if(first){R.run++;R.slip=0}else{R.slip++;R.run=0}
   if(R.run>=3&&R.level<2&&R.i<R.total-1){R.level++;R.run=0;R.shifts++;R.ups++;a.level=Math.max(a.level,R.level);a.streak=0;a.low=0;R.toast=`<b>Level up!</b> Trickier ones now`}
@@ -1618,8 +1674,8 @@ function showToast(html){
 }
 /* soft timer: only on the top level, never a fail state. Beating it counts toward a speedy bonus. */
 function startTimer(q){
-  if(R.quiz||!S.timer||R.level<2||q.kind==='trace'||q.kind==='build')return;
-  const sec=q.counting?Math.max(14,q.counting*1.6):12;R.t0=Date.now();R.tlim=sec*1000;
+  if(R.quiz||!S.timer||(R.level<2&&!R.timed)||q.kind==='trace'||q.kind==='build')return;
+  const sec=q.counting?Math.max(R.tsec?R.tsec+4:14,q.counting*1.6):(R.tsec||12);R.t0=Date.now();R.tlim=sec*1000;
   const st=document.querySelector('.stage');if(st)st.insertAdjacentHTML('afterbegin',`<div class="timer" aria-hidden="true"><i style="animation-duration:${sec}s"></i></div>`);
 }
 async function endQ(){
@@ -1634,6 +1690,7 @@ async function endQ(){
   if([3,5,8,12].includes(R.combo)&&!R.quiz)showToast(`${ICON.star(true)}<b>${R.combo} in a row!</b>`);
   { const m=document.querySelector('.stage .mascot');if(m&&q.reveal)m.innerHTML=q.reveal;
     if(q.pics&&LP[q.pics]){const st=document.querySelector('.stage');if(st&&!R.quiz)st.insertAdjacentHTML('beforeend',`<div class="picstrip">${LP[q.pics].map(n=>`<figure>${svgArt(n)}<figcaption>${esc(artName(n))}</figcaption></figure>`).join('')}</div>`)} }
+  if(R.mix){(R.mixres=R.mixres||[]).push({id:R.id,key:q.key,first,speedy:!!(tm&&first&&Date.now()-R.t0<=R.tlim)})}
   if(first){R.first++;if(it.review)R.cleared.push(q.key)}else R.missed.push(q.key);
   sfx.ok();
   const me=R;
@@ -1646,7 +1703,7 @@ async function endQ(){
   if(R!==me)return;
   if(R.quiz){quizAfter(first);return}
   R.i++;
-  if(R.i>=R.total)finishRound();else renderQ();
+  if(R.i>=R.total){if(R.mix&&window.RW)RW.finishMix();else finishRound()}else renderQ();
 }
 function answer(i){
   if(R.lock)return;const q=R.cur,c=q.choices[i],el=document.querySelector(`[data-act="ans"][data-i="${i}"]`);
@@ -1889,7 +1946,6 @@ function endBreak(){
 
 /* ---------- grown-ups area: Progress tab and Settings tab ---------- */
 let pTab='progress';
-const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function recStat(id,key,ok){
   const a=A(id);a.items=a.items||{};
   const it=a.items[key]||(a.items[key]={n:0,ok:0});it.n++;if(ok)it.ok++;it.t=Date.now();
@@ -2073,7 +2129,7 @@ app.addEventListener('click',e=>{
    case 'play':menuOf=t.dataset.menu||menuOf;startRound(arg);break;
    case 'pick':menuOf=menuOfAct(arg)||menuOf;startRound(arg);break;
    case 'again':startRound(arg);break;
-   case 'leave':{const wasQuiz=R&&R.quiz;R=null;if(wasQuiz)screenHome();else screenMenu(menuOf);break}
+   case 'leave':{const wasQuiz=R&&R.quiz,back=R&&R.mix?R.back:null;R=null;if(wasQuiz||back==='home')screenHome();else screenMenu(menuOf);break}
    case 'replay':if(R&&R.cur)sayParts(R.cur.say);break;
    case 'ans':answer(+t.dataset.i);break;
    case 'btile':buildTile(t);break;
