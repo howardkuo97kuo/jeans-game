@@ -387,6 +387,37 @@ svg.art{display:block;width:100%;height:100%;overflow:visible}
 .tile.emoji svg.fig{width:80%;height:80%}
 .tally{max-width:80vw}
 .qprompt .fr{font-size:1em;margin:0 .15em}
+/* ---- rewards: castle, weekly hub, accessories, boss ---- */
+.castlewrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow-y:auto}
+svg.castle{width:min(96%,70vh);height:auto;border-radius:18px;box-shadow:0 8px 0 var(--sky2);flex:none}
+.cinfo{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.cinfo .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{background:var(--blue);color:#fff;border-radius:18px;padding:10px 18px;font:700 clamp(18px,4vmin,26px) var(--f-display);box-shadow:0 5px 0 #2160C4}
+.btn.big{background:var(--green);box-shadow:0 7px 0 #2E8F34;padding:14px 28px;font-size:clamp(22px,5vmin,34px)}
+.btn:active{transform:translateY(4px)}
+.cpop{animation:cpop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cpop{0%{transform:translateY(-60px) scale(1.3);opacity:0}100%{transform:none;opacity:1}}
+.wkhub{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 2px 14px}
+.chlist{width:100%;max-width:560px;display:flex;flex-direction:column;gap:10px}
+.chrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:10px 14px;box-shadow:0 5px 0 var(--sky2);font:600 clamp(16px,3.8vmin,24px) var(--f-display);color:var(--ink)}
+.chrow .em{font-size:1.8em;font-family:var(--f-emoji)}
+.chrow .chm{flex:1;min-width:0;text-align:left}
+.chrow .bar{height:10px;background:#E6ECF7;border-radius:6px;margin-top:6px;overflow:hidden}
+.chrow .bar i{display:block;height:100%;background:var(--green);border-radius:6px}
+.chrow.done{background:#E3F8E1}
+.wkfoot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.stat2{background:#fff;border-radius:18px;padding:8px 14px;box-shadow:0 4px 0 var(--sky2);font-family:var(--f-display);color:var(--ink);text-align:center;max-width:42vw}
+.stat2 b{display:block;font-size:clamp(20px,5vmin,30px)}.stat2 small{font-size:clamp(11px,2.6vmin,14px);color:#5E6E9B}
+.wkhint{color:#5E6E9B;text-align:center;max-width:420px}
+.accs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.accbtn{background:#fff;border-radius:18px;padding:8px 14px;box-shadow:0 5px 0 var(--sky2);font-family:var(--f-display);color:var(--ink);display:flex;flex-direction:column;align-items:center;min-width:76px}
+.accbtn span{font:30px var(--f-emoji)}.accbtn small{font-size:12px}
+.accbtn.on{outline:5px solid var(--yellow)}.accbtn.lock{opacity:.55}
+.bossface{font:clamp(110px,34vmin,260px) var(--f-emoji);animation:bob 2.4s ease-in-out infinite}
+.bossface.beat{filter:grayscale(.6)}
+.mystuff.extra .card{min-height:clamp(92px,18vmin,200px)}
+.mystuff.extra .card .art .em{font:clamp(34px,9vmin,80px) var(--f-emoji)}
+.card.master .glyph{font-size:clamp(50px,13vmin,110px)}
 </style>
 
 <div id="app"></div>
@@ -957,6 +988,7 @@ function screenHome(){
    <button class="card" style="--c:${pal(1)[0]};--cd:${pal(1)[1]}" data-act="menu" data-arg="animals"><div class="art">${svgArt('elephant')}${svgArt('lion')}${svgArt('frog')}</div><div class="glyph sm">Animals</div></button>
    <button class="card" style="--c:${pal(0)[0]};--cd:${pal(0)[1]}" data-act="menu" data-arg="shapes"><div class="art">${shapeSVG('circle','yellow')}${shapeSVG('triangle','green')}${shapeSVG('square','blue')}</div><div class="glyph sm">Shapes</div></button>
   </div>
+  ${window.RW?RW.homeExtra():''}
   <div class="mystuff">
    <button class="card" style="--c:${pal(7)[0]};--cd:${pal(7)[1]}" data-act="stickers"><div class="art stkart">${homeStickers()}</div><div class="glyph sm">${stickerCount()} / ${STK_TOTAL}</div></button>
    <button class="card" style="--c:${pal(2)[0]};--cd:${pal(2)[1]}" data-act="wardrobe"><div class="art">${princessSVG('happy',{head:true})}</div><div class="glyph sm">Gowns</div></button>
@@ -1013,7 +1045,7 @@ function recommend(){
 function screenMenu(which){
   stopSay();const m=MENUS[which];
   render(`<div class="topbar">${ibtn('home',ICON.home,'Home')}<div class="pips"></div></div>
-  <div class="menu"><div class="mbubble"><span class="hphead">${princessSVG('happy',{head:true})}</span>${esc(MENU_LINE[which]||'')}</div><div class="cards">${m.items.map(it=>{
+  <div class="menu"><div class="mbubble"><span class="hphead">${princessSVG('happy',{head:true})}</span>${esc(MENU_LINE[which]||'')}</div><div class="cards">${window.RW?RW.masterCard(which):''}${m.items.map(it=>{
     const open=isOpen(it),a=A(it.id),[c,cd]=pal(it.c);
     return `<button class="card ${open?'':'locked'}" style="--c:${c};--cd:${cd}" data-act="${open?'play':'locked'}" data-arg="${it.id}" data-menu="${which}" data-gate="${it.gate?esc(ACT_NAME[it.gate]):''}">
       ${open?'':ICON.lock}<div class="glyph ${it.glyph.length>3?'xs':''}">${esc(it.glyph)}</div><div class="cname">${esc(ACT_NAME[it.id])}</div>
@@ -1043,7 +1075,14 @@ const DRESSES=[
  {n:'Lilac',need:10,a:'#B58CF0',d:'#8F62D8',b:'#FFD6F0',c:'#F0E6FF'},
  {n:'Mint green',need:18,a:'#5CCF96',d:'#36AD78',b:'#FFF2A8',c:'#E2FBEE'},
  {n:'Sunset orange',need:28,a:'#FF9A62',d:'#F0723A',b:'#FFE08A',c:'#FFF0E0'},
- {n:'Mermaid teal',need:40,a:'#3CC9C0',d:'#20A39E',b:'#D9FFF3',c:'#E0FBF8'}];
+ {n:'Mermaid teal',need:40,a:'#3CC9C0',d:'#20A39E',b:'#D9FFF3',c:'#E0FBF8'},
+ {n:'Rose red',need:55,a:'#E8505B',d:'#C23A47',b:'#FFD37A',c:'#FFE3E3'},
+ {n:'Starry night',need:70,a:'#4A5BC4',d:'#33439E',b:'#FFE27A',c:'#DCE3FF'},
+ {n:'Sunflower',need:90,a:'#FFC83A',d:'#E3A21A',b:'#FFF1B0',c:'#FFF8DA'},
+ {n:'Cherry blossom',need:115,a:'#FFB3CF',d:'#F28DB2',b:'#FFFFFF',c:'#FFEAF3'},
+ {n:'Forest green',need:145,a:'#3E9B5F',d:'#2A7A46',b:'#E9D27A',c:'#DFF5E6'},
+ {n:'Rainbow',need:180,a:'#B18CFF',d:'#8A63E0',b:'#7FE3D0',c:'#FFF0A8'}];
+const ACCS=[{id:'flowers',n:'Flower garland',em:'🌸'},{id:'necklace',n:'Gem necklace',em:'📿'},{id:'wings',n:'Fairy wings',em:'🧚'}];
 const P_SKIN='#FDCAAB',P_SKD='#F3B293',P_HAIR='#7D443D',P_HAIRD='#5F302B',P_TEAL='#40C1AF',P_TEALD='#259B8D',P_GOLD='#FBD872',P_GOLDD='#F0B446';
 const pStar=(x,y,r,f)=>`<path d="M${x} ${y-r}L${x+r*.24} ${y-r*.24}L${x+r} ${y}L${x+r*.24} ${y+r*.24}L${x} ${y+r}L${x-r*.24} ${y+r*.24}L${x-r} ${y}L${x-r*.24} ${y-r*.24}Z" fill="${f}"/>`;
 const pStar5=(x,y,r,f)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;d+=(i?'L':'M')+(x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}return `<path d="${d}Z" fill="${f}" stroke="${f}" stroke-width="6" stroke-linejoin="round"/>`};
@@ -1051,7 +1090,7 @@ const pStar5=(x,y,r,f)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Mat
 const pArm=(d,hx,hy)=>`<path d="${d}" fill="none" stroke="${P_SKIN}" stroke-width="30" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="19" fill="${P_SKIN}"/>`;
 const pWand=(x1,y1,x2,y2,sr=36)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${P_TEAL}" stroke-width="10" stroke-linecap="round"/>${pStar5(x2,y2-sr*.35,sr,P_GOLD)}`;
 /* the original artwork (cut out) is used where she wears her first gown; other gowns use the redrawn SVG */
-const princessImg=(head)=>(S.dress||0)===0?`<img class="princess pimg" src="art/princess${head?'-head':''}.png" alt="" draggable="false">`:princessSVG('happy',head?{head:true}:{});
+const princessImg=(head)=>(S.dress||0)===0&&!S.acc?`<img class="princess pimg" src="art/princess${head?'-head':''}.png" alt="" draggable="false">`:princessSVG('happy',head?{head:true}:{});
 function princessSVG(mood,opts={}){
   const D=DRESSES[opts.dress!=null?opts.dress:(S.dress||0)]||DRESSES[0];
   const pose=opts.pose||(opts.up?'cheer':'wand'),head=!!opts.head;
@@ -1082,7 +1121,12 @@ function princessSVG(mood,opts={}){
     <circle cx="190" cy="32" r="11" fill="${P_GOLD}"/><circle cx="243" cy="14" r="11" fill="${P_GOLD}"/><circle cx="298" cy="30" r="11" fill="${P_GOLD}"/>
     <circle cx="244" cy="82" r="13" fill="#F1809C"/><circle cx="240" cy="78" r="4" fill="#fff" opacity=".7"/>
     <path d="M138 100Q165 38 198 78Q178 114 138 100Z" fill="${P_TEAL}"/><path d="M138 100Q104 78 76 116Q106 134 138 100Z" fill="${P_TEAL}"/><path d="M112 122Q96 160 96 204Q112 166 126 128Z" fill="${P_TEAL}"/><circle cx="138" cy="100" r="17" fill="${P_TEALD}"/>`;
-  if(head)return `<svg viewBox="0 0 400 372" class="princess phead" aria-hidden="true">${hairBack}${face}</svg>`;
+  const ac=opts.acc!==undefined?opts.acc:(S.acc||'');
+  const fl=(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="#FF9EC4" stroke="#E0709C" stroke-width="2"/><circle cx="${x}" cy="${y}" r="4" fill="#FFE27A"/>`;
+  const accHead=ac==='flowers'?fl(158,208)+fl(168,176)+fl(190,152)+fl(318,148)+fl(342,172)+fl(352,204):'';
+  const accNeck=ac==='necklace'?`<path d="M208 362Q248 414 289 362" fill="none" stroke="#F0B446" stroke-width="6" stroke-linecap="round"/><circle cx="249" cy="396" r="10" fill="#F1809C" stroke="#F0B446" stroke-width="4"/>`:'';
+  const wings=ac==='wings'?`<path d="M150 410C40 340 -10 230 40 110C110 170 160 300 195 392Z" fill="#CDEBFF" stroke="#7FC4E8" stroke-width="5" opacity=".92"/><path d="M350 410C460 340 510 230 460 110C390 170 340 300 305 392Z" fill="#CDEBFF" stroke="#7FC4E8" stroke-width="5" opacity=".92"/>`:'';
+  if(head)return `<svg viewBox="0 0 400 372" class="princess phead" aria-hidden="true">${hairBack}${face}${accHead}</svg>`;
   /* body: legs, skirt, bodice, sleeves, arms */
   const legs=`<path d="M158 690Q150 715 140 740" stroke="${P_SKIN}" stroke-width="28" stroke-linecap="round" fill="none"/><path d="M262 695Q266 722 272 748" stroke="${P_SKIN}" stroke-width="28" stroke-linecap="round" fill="none"/>
     <ellipse cx="136" cy="752" rx="30" ry="15" transform="rotate(58 136 752)" fill="${D.a}"/><ellipse cx="292" cy="756" rx="34" ry="15" transform="rotate(10 292 756)" fill="${D.a}"/>`;
@@ -1117,7 +1161,7 @@ function princessSVG(mood,opts={}){
     armsBack=pArm('M130 410Q86 430 44 442',38,446)+pArm('M345 405Q392 410 418 388',424,384)+pWand(414,440,444,306,38);
     extra=`<g class="pglint">${pStar(60,300,10,P_GOLD)}</g>`;
   }
-  return `<svg viewBox="-10 -4 520 800" class="princess" aria-hidden="true">${legs}${skirt}${armsBack}${bodice}${sleeves}${hairBack}${face}${extra}</svg>`;
+  return `<svg viewBox="-10 -4 520 800" class="princess" aria-hidden="true">${wings}${legs}${skirt}${armsBack}${bodice}${accNeck}${sleeves}${hairBack}${face}${accHead}${extra}</svg>`;
 }
 /* ---------- time, animals ---------- */
 const timeStr=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
@@ -1795,15 +1839,16 @@ function finishRound(){
   const newDress=DRESSES.findIndex(d=>d.need>before&&d.need<=S.stars);
   let gift=false;if(todayQ()>=goalN()&&S.giftDay!==dayKey()){S.giftDay=dayKey();gift=true;if(!bonus)bonus=bonusSticker()}
   S.bestCombo=Math.max(S.bestCombo||0,combo);
+  let rw=null;try{rw=window.RW?RW.afterRound({id:R.id,f,n}):null}catch(e){}
   save();
-  celebrate({stars,next,leveled,f,id:R.id,aw,bonus,combo,speedy,newDress,gift});
+  celebrate({stars,next,leveled,f,id:R.id,aw,bonus,combo,speedy,newDress,gift,rw});
 }
 function nameOf(key){
   const [d,v]=key.split(':');
   return d==='L'?{say:[`Hello! I'm the letter ${LNAME[v.toLowerCase()]}.`,{sound:v,word:1}],spoken:`letter ${LNAME[v.toLowerCase()]}`}
     :{say:[`Hello! I'm number ${NUMW[+v]}.`,`I am made of ${NUMW[+v]} ${+v===1?'block':'blocks'}!`],spoken:`number ${NUMW[+v]}`};
 }
-function celebrate({stars,next,leveled,f,id,aw,bonus,combo,speedy,newDress,gift}){
+function celebrate({stars,next,leveled,f,id,aw,bonus,combo,speedy,newDress,gift,rw}){
   sfx.win();
   const conf=Array.from({length:44},()=>{const [c]=pal(rnd(8));return `<i style="left:${rnd(100)}%;background:${c};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s"></i>`}).join('');
   const who=next?nameOf(next):null;
@@ -1811,13 +1856,14 @@ function celebrate({stars,next,leveled,f,id,aw,bonus,combo,speedy,newDress,gift}
    <div class="stars">${[0,1,2].map(i=>ICON.star(i<stars)).join('')}</div>
    <div class="row cast"><div class="princess-hero">${princessSVG('happy',{pose:'cheer'})}</div>${next?`<div class="hero" data-act="hello" data-arg="${next}">${blockFor(next)}</div>`:''}${aw?`<div class="hero2">${stickerHTML(aw.id,{shiny:aw.shiny,big:true})}</div>`:''}${bonus?`<div class="hero2">${stickerHTML(bonus,{shiny:true,big:true})}</div>`:''}</div>
    <div class="row">${next?'<div class="badge">New block!</div>':'<div class="badge">You have every block!</div>'}${aw?`<div class="badge" style="background:var(--pink);color:#fff;box-shadow:0 4px 0 #C84682">${aw.shiny?'Shiny sticker!':'New sticker!'}</div>`:''}${leveled?'<div class="badge" style="background:var(--green);color:#fff;box-shadow:0 4px 0 #2E8F34">Level up!</div>':''}${combo>=4?`<div class="badge" style="background:var(--orange);color:#fff;box-shadow:0 4px 0 #C46E10">${combo} in a row!</div>`:''}${speedy>=4?'<div class="badge" style="background:var(--blue);color:#fff;box-shadow:0 4px 0 #21509E">Speedy!</div>':''}${bonus?`<div class="badge" style="background:var(--pink);color:#fff;box-shadow:0 4px 0 #C84682">${gift?'Daily gift!':'Bonus sticker!'}</div>`:''}${newDress>0?'<div class="badge" style="background:var(--purple);color:#fff;box-shadow:0 4px 0 #6139B0">New gown!</div>':''}</div>
+   ${rw&&rw.html?rw.html:''}
    ${aw&&aw.medals.length?`<div class="row">${aw.medals.map(m=>stickerHTML(m,{shiny:true})).join('')}<div class="badge" style="background:var(--purple);color:#fff;box-shadow:0 4px 0 #6139B0">Special sticker!</div></div>`:''}
-   <div class="actions">${ibtn('again',ICON.playDark,'Play again',id)}${newDress>0?ibtn('wardrobe',princessSVG('happy',{head:true}),'Wardrobe'):''}${ibtn('menu-back',ICON.back,'Back')}${ibtn('home',ICON.home,'Home')}${ibtn('blocks',ICON.blocks,'My blocks')}${ibtn('stickers',ICON.book,'Sticker book')}</div></div>`);
+   <div class="actions">${ibtn('again',ICON.playDark,'Play again',id)}${rw?ibtn('castle','🏰','Castle'):''}${newDress>0?ibtn('wardrobe',princessSVG('happy',{head:true}),'Wardrobe'):''}${ibtn('menu-back',ICON.back,'Back')}${ibtn('home',ICON.home,'Home')}${ibtn('blocks',ICON.blocks,'My blocks')}${ibtn('stickers',ICON.book,'Sticker book')}</div></div>`);
   sayParts([f>=7?'Brilliant!':f>=5?'Well done!':"Nice try! Let's keep practising.",
     ...(aw?['You got a new sticker!',...(aw.shiny?['A shiny one!']:[]),...(aw.medals.length?['A special sticker!']:[])]:[]),
     ...(bonus?[gift?'You reached your goal today! Here is a gift.':'And a bonus sticker!']:[]),
     ...(newDress>0?['The princess has a new gown to wear!']:[]),
-    ...(next?[`You unlocked ${who.spoken}!`]:[]),...(leveled?['And the next questions will be trickier!']:[]),...(f>=7?[`You are a star, ${nm()}!`]:[])]);
+    ...(next?[`You unlocked ${who.spoken}!`]:[]),...(rw&&rw.say?rw.say:[]),...(leveled?['And the next questions will be trickier!']:[]),...(f>=7?[`You are a star, ${nm()}!`]:[])]);
   R=null;
 }
 
@@ -1836,26 +1882,29 @@ const SP=[
  {id:'Fruit',icon:'strawberry',art:true,list:['apple','banana','grapes','orange','pear','watermelon','strawberry','cherry']},
  {id:'Vehicles',icon:'bus',art:true,list:['car','bus','train','airplane','yacht','van','bicycle','firetruck']},
  {id:'Princess',icon:'crown',art:true,list:['crown','castle','rose','butterfly','wand','gem','carriage','unicorn']},
- {id:'Rosa',icon:'wand',pose:true,list:['wand','cheer','wave','think','sparkle','blue','lilac','teal']}
+ {id:'Rosa',icon:'wand',pose:true,list:['wand','cheer','wave','think','sparkle','blue','lilac','teal']},
+ /* hidden rare pages: found only through weekly challenges, trophies, the Boss and login streaks */
+ {id:'Rare Charms',icon:'🦄',rare:true,list:['🦄','🧚','🔮','🪄','🐉','👸','🌟','💫']},
+ {id:'Rare Treasures',icon:'🏰',rare:true,list:['🏰','🦚','🌺','🕊️','🎀','💎','🪽','🧜']}
 ];
-const SORDER=[13,12,0,1,2,3,4,5,6,8,9,10,11,7];
+const SORDER=[13,12,0,1,2,3,4,5,6,8,9,10,11,7,14,15];
 /* Princess Rosa stickers: one per pose, three in other gowns */
 const ROSA_STK={wand:{dress:0},cheer:{pose:'cheer',dress:0},wave:{pose:'wave',dress:0},think:{pose:'think',dress:0},sparkle:{pose:'sparkle',dress:0},blue:{head:true,dress:1},lilac:{head:true,dress:2},teal:{head:true,dress:5}};
 const rosaStk=k=>princessSVG('happy',ROSA_STK[k]||{});
 const stkFace=(p,j)=>SP[p].art?svgArt(SP[p].list[j]):SP[p].pose?rosaStk(SP[p].list[j]):SP[p].list[j];
 const stkIcon=p=>SP[p].art?svgArt(SP[p].icon):SP[p].pose?princessSVG('happy',{head:true}):SP[p].icon;
 function bonusSticker(){
-  const all=[];SP.forEach((pg,p)=>{if(!pg.medal)for(let i=0;i<8;i++)all.push(p+':'+i)});
+  const all=[];SP.forEach((pg,p)=>{if(!pg.medal&&!pg.rare)for(let i=0;i<8;i++)all.push(p+':'+i)});
   const un=all.filter(id=>!S.stickers[id]),id=pick(un.length?un:all);
   const st=S.stickers[id]||(S.stickers[id]={n:0,shiny:false});st.n++;st.shiny=true;S.newStickers.push(id);return id;
 }
 const MEDALS=['First round finished','A perfect round','Moved up a level','Tried ten activities','Five perfect rounds','Played three days in a row','100 questions answered','Ten blocks collected'];
-const STK_TOTAL=SP.length*8;
+const STK_TOTAL=SP.filter(p=>!p.rare).length*8;
 let spage=13;
-const stickerCount=()=>Object.keys(S.stickers||{}).length;
+const stickerCount=()=>Object.keys(S.stickers||{}).filter(k=>!(SP[+k.split(':')[0]]||{}).rare).length;
 function awardStickers(stars,f,leveled){
   S.stickers=S.stickers||{};S.newStickers=S.newStickers||[];
-  const all=[];SP.forEach((pg,p)=>{if(!pg.medal)for(let i=0;i<8;i++)all.push(p+':'+i)});
+  const all=[];SP.forEach((pg,p)=>{if(!pg.medal&&!pg.rare)for(let i=0;i<8;i++)all.push(p+':'+i)});
   const unowned=all.filter(id=>!S.stickers[id]),id=pick(unowned.length?unowned:all);
   const st=S.stickers[id]||(S.stickers[id]={n:0,shiny:false});
   st.n++;if(stars===3)st.shiny=true;S.newStickers.push(id);
@@ -1875,11 +1924,11 @@ function screenStickers(keep){
   if(!keep&&fresh.length)spage=+fresh[0].split(':')[0];
   const page=SP[spage];
   const tabs=SORDER.map(i=>{const p=SP[i],have=p.list.filter((_,j)=>S.stickers[i+':'+j]).length;
-    return `<button class="stab ${i===spage?'on':''}" data-act="spage" data-arg="${i}" aria-label="${p.id}, ${have} of 8"><span class="em">${stkIcon(i)}</span><small>${have}/8</small></button>`}).join('');
+    return `<button class="stab ${i===spage?'on':''}" data-act="spage" data-arg="${i}" aria-label="${p.rare&&!have?'Hidden page':p.id+', '+have+' of 8'}"><span class="em">${p.rare&&!have?'❔':stkIcon(i)}</span><small>${p.rare&&!have?'?':have+'/8'}</small></button>`}).join('');
   const slots=page.list.map((e,j)=>{
     const id=spage+':'+j,st=S.stickers[id],isNew=!keep&&fresh.includes(id);
     return st?`<button class="slot2 got ${st.shiny?'shiny':''} ${isNew?'fresh':''}" style="--r:${((j*37+spage*5)%11)-5}deg" data-act="stk" data-arg="${id}" aria-label="${page.medal?MEDALS[j]:'Sticker'}"><span class="em">${stkFace(spage,j)}</span>${st.n>1?`<i class="cnt">×${st.n}</i>`:''}${isNew?'<i class="new">NEW</i>':''}</button>`
-      :`<div class="slot2 empty" aria-label="${page.medal?MEDALS[j]+' (not earned yet)':'Empty'}"><span class="em">${stkFace(spage,j)}</span></div>`;
+      :`<div class="slot2 empty" aria-label="${page.medal?MEDALS[j]+' (not earned yet)':'Empty'}"><span class="em">${page.rare?'❔':stkFace(spage,j)}</span></div>`;
   }).join('');
   render(`<div class="topbar">${ibtn('home',ICON.home,'Home')}<div class="pips"><div class="bubble">${stickerCount()} / ${STK_TOTAL}</div></div></div>
    <div class="stabs">${tabs}</div>
@@ -1891,7 +1940,7 @@ function screenWardrobe(){
   stopSay();const st=S.stars||0;
   const sw=DRESSES.map((d,i)=>{const ok=st>=d.need;return `<button class="swatch ${i===(S.dress||0)?'on':''} ${ok?'':'lock'}" data-act="${ok?'dress':'locked'}" data-arg="${i}" aria-label="${d.n}${ok?'':', locked'}" style="--a:${d.a};--b:${d.d};--c:${d.b}"><i></i>${ok?'':`<small>${d.need} stars</small>`}</button>`}).join('');
   render(`<div class="topbar">${ibtn('home',ICON.home,'Home')}<div class="pips"><div class="bubble">${st} stars collected</div></div></div>
-   <div class="wardrobe"><div class="princess-hero big">${princessSVG('happy',{pose:'wave'})}</div><div class="swatches">${sw}</div></div>`);
+   <div class="wardrobe"><div class="princess-hero big">${princessSVG('happy',{pose:'wave'})}</div><div class="swatches">${sw}</div>${window.RW?RW.wardrobeExtra():''}</div>`);
 }
 function screenBlocks(){
   stopSay();
@@ -2148,7 +2197,7 @@ app.addEventListener('click',e=>{
   const act=t.dataset.act,arg=t.dataset.arg;
   switch(act){
    case 'setup-save':S.name=$('#nameIn').value.trim();save();screenSplash();break;
-   case 'start':getCtx();startMusic();sfx.pop();if(!S.placed){screenQuizIntro();break}screenHome();sayParts([`Hello ${nm()}! I am Princess Rosa.`,'What shall we play?']);break;
+   case 'start':getCtx();startMusic();sfx.pop();if(!S.placed){screenQuizIntro();break}{const lg=window.RW?RW.login():null;screenHome();sayParts([`Hello ${nm()}! I am Princess Rosa.`,...(lg&&lg.say?lg.say:['What shall we play?'])]);if(lg&&lg.toast)showToast(lg.toast)}break;
    case 'home':R=null;screenHome();break;
    case 'quizgo':startQuiz();break;
    case 'quizskip':S.placed=true;save();screenHome();sayParts(['Hi!','What shall we play?']);break;
@@ -2179,6 +2228,7 @@ app.addEventListener('click',e=>{
    case 'count':countObj(t);break;
    case 'hello':{const w=nameOf(arg);sayParts(w.say);t.animate&&t.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:400});break}
    case 'testvoice':sayParts(["Hello! Let's learn some letters and numbers.",{sound:'b'},{sound:'s'}]);break;
+   default:if(window.RW)RW.click(act,arg,t);break;
    case 'reset':
      if(Date.now()-resetArm<4000){const keep=S.name;S=defaults();S.name=keep;save();screenParent('Progress reset.')}
      else{resetArm=Date.now();t.textContent='Tap again to confirm';setTimeout(()=>{const b=$('#resetBtn');if(b&&Date.now()-resetArm>=3900)b.textContent='Reset all progress'},4000)}
@@ -2214,3 +2264,4 @@ if(S.name)screenSplash();else screenSetup();
 </script>
 <script src="content.js"></script>
 <script src="activities.js"></script>
+<script src="rewards.js"></script>
