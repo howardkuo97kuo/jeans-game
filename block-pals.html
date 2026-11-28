@@ -6,7 +6,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="art/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Jean's Game">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
@@ -591,13 +593,20 @@ const OBJ=['apple','fish','star','car','flower','ladybug','ball','cake'];
 
 /* ---------- storage ---------- */
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const KEY='blockpals.v1';
-const SAVE_VER=2;
+/* Players: profile 1 ALWAYS uses the original key blockpals.v1 (the existing save, untouched). Extra players get their own keys. The registry is only written once a second player is added. */
+const PROF_KEY='blockpals.profiles';
+const PREG=(()=>{let r=null;try{r=JSON.parse(localStorage.getItem(PROF_KEY))}catch(e){}
+  if(!r||!Array.isArray(r.list)||!r.list.length||r.list[0].key!=='blockpals.v1')r={active:'p1',list:[{id:'p1',key:'blockpals.v1',av:'👸'}]};
+  if(!r.list.some(p=>p.id===r.active))r.active=r.list[0].id;return r})();
+const KEY=PREG.list.find(p=>p.id===PREG.active).key;
+const SAVE_VER=3;
 /* Save format: ONE key (blockpals.v1) that has never been renamed. Old fields are never removed or renamed; every new field is added here with a safe default,
    and load() merges "defaults + whatever was saved", so an older save keeps every value it had. migrate() only fills in new fields. */
 const defaults=()=>({name:'',stickers:{},newStickers:[],perfects:0,breakMin:15,breakLen:2,days:{},hints:true,music:true,musicVol:0.5,unlockAll:false,unlocked:[],act:{},timer:true,bestCombo:0,dress:0,stars:0,giftDay:'',missing:{},
   /* added in v2 */
-  ver:SAVE_VER,seen:{},bricks:0,cplaced:0,castles:0,login:{last:'',cur:0,best:0,got:[]},wk:{id:'',rounds:0,perfects:0,q:0,acts:[],days:[],master:0,boss:0,done:[]},trophies:[],accs:[],acc:'',master:{},boss:{wins:0,last:''},rareSeen:0});
+  ver:SAVE_VER,seen:{},bricks:0,cplaced:0,castles:0,login:{last:'',cur:0,best:0,got:[]},wk:{id:'',rounds:0,perfects:0,q:0,acts:[],days:[],master:0,boss:0,done:[]},trophies:[],accs:[],acc:'',master:{},boss:{wins:0,last:''},rareSeen:0,
+  /* added in v3 */
+  lang:'en',limit:0,limitExt:{},dq:{day:'',ids:[],p:{},done:[],chest:0,opened:0,acts:[]},lastBackup:0,calm:false});
 function load(){
   let raw=null,saved={};
   try{raw=localStorage.getItem(KEY);saved=JSON.parse(raw)||{}}catch(e){saved={}}
@@ -609,7 +618,10 @@ function load(){
 function migrate(s,saved,raw){
   /* the first time a v1 save is opened by this version, keep an untouched copy of it next to the real one */
   if(raw&&!saved.ver){try{if(!localStorage.getItem(KEY+'.v1backup'))localStorage.setItem(KEY+'.v1backup',raw)}catch(e){}}
+  if(raw&&saved.ver&&saved.ver<3){try{if(!localStorage.getItem(KEY+'.v2backup'))localStorage.setItem(KEY+'.v2backup',raw)}catch(e){}}
   const d=defaults();
+  if(!s.dq||typeof s.dq!=='object'||Array.isArray(s.dq))s.dq=d.dq;else for(const f in d.dq)if(s.dq[f]===undefined)s.dq[f]=d.dq[f];
+  if(!s.limitExt||typeof s.limitExt!=='object')s.limitExt={};
   ['login','wk','boss'].forEach(k=>{if(!s[k]||typeof s[k]!=='object')s[k]=d[k];else for(const f in d[k])if(s[k][f]===undefined)s[k][f]=d[k][f]});
   ['seen','master','missing','act','days','stickers'].forEach(k=>{if(!s[k]||typeof s[k]!=='object')s[k]=d[k]||{}});
   ['trophies','accs','unlocked','newStickers'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
@@ -2299,3 +2311,4 @@ if(S.name)screenSplash();else screenSetup();
 <script src="content.js"></script>
 <script src="activities.js"></script>
 <script src="rewards.js"></script>
+<script src="extras.js"></script>
