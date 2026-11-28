@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>Princess Pals</title>
+<title>Jean's Game</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFD6E7">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -418,6 +418,40 @@ svg.castle{width:min(96%,70vh);height:auto;border-radius:18px;box-shadow:0 8px 0
 .mystuff.extra .card{min-height:clamp(92px,18vmin,200px)}
 .mystuff.extra .card .art .em{font:clamp(34px,9vmin,80px) var(--f-emoji)}
 .card.master .glyph{font-size:clamp(50px,13vmin,110px)}
+/* layout pass: safe areas, home never hides the subject cards, bigger question content on tall phones, tidy wide screens */
+body{padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
+.home{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.home .cards{flex:0 0 auto;overflow:visible;padding-bottom:4px}
+.home .card{min-height:clamp(96px,17vmin,200px)}
+.home .card.pick{min-height:clamp(84px,13vmin,160px)}
+.menu .card{min-height:clamp(110px,21vmin,260px)}
+.card .glyph.xs{container-type:inline-size;font-size:clamp(18px,4.2vmin,44px)}
+.card{container-type:inline-size}
+.card .glyph.xs{font-size:clamp(16px,min(17cqw,5.4vmin),48px)}
+@media (orientation:portrait){
+  .qprompt{font-size:clamp(26px,7.4vw,58px);margin-top:14px}
+  .bchar svg,.mascot svg.blk{width:clamp(130px,44vw,300px)}
+  .tile{width:clamp(88px,27vw,210px);height:clamp(88px,27vw,210px)}
+  .tile.word{width:auto;height:clamp(88px,27vw,210px)}
+  .stage{gap:clamp(10px,3vh,34px)}
+  .choices{padding-bottom:clamp(14px,5vh,60px)}
+}
+@media (min-width:1100px) and (min-height:700px){
+  .qprompt{font-size:clamp(30px,5.6vmin,64px)}
+  .mascot svg.blk,.bchar svg{width:clamp(160px,30vmin,320px)}
+}
+.home .card .glyph.sm,.cards .card .glyph.sm{font-size:clamp(15px,min(15cqw,5.6vmin),64px)}
+@media (min-width:900px) and (orientation:landscape){
+  .home .cards{grid-template-columns:repeat(6,1fr)}
+  .home .card{min-height:clamp(96px,17vh,190px)}
+  .home .card.pick{min-height:clamp(80px,12vh,140px)}
+  .home .card .art{min-height:clamp(44px,9vh,100px)}
+  .mystuff,.mystuff.extra{padding-right:clamp(76px,14vw,240px)}
+  .mystuff .card,.mystuff.extra .card{min-height:clamp(72px,12vh,130px)}
+  .hello{font-size:clamp(30px,6vh,60px)}
+  .mystuff .card .art,.mystuff.extra .card .art{transform:scale(.62);margin:-6px 0}
+}
+@media (max-height:450px){.home .card,.menu .card{min-height:84px}.card .art{min-height:44px}}
 </style>
 
 <div id="app"></div>
@@ -961,7 +995,7 @@ function screenSetup(){
   <button class="btn" data-act="setup-save">Start</button></section></div>`);
 }
 function screenSplash(){
-  render(`<div class="splash"><div class="logo"><b>Princess</b> <i>Pals</i></div>
+  render(`<div class="splash"><div class="logo"><b>Jean's</b> <i>Game</i></div>
   <div class="row cast"><div class="side">${charSVG('A','A')}</div><div class="princess-hero big">${princessImg()}</div><div class="side">${charSVG('b','b')}</div></div>
   <button class="bigplay" data-act="start" aria-label="Play">${ICON.play}</button></div>`);
 }
@@ -980,7 +1014,7 @@ function screenHome(){
   stopSay();
   render(`<div class="home"><div class="hellorow">${goalRing()}<div class="hello"><span class="hphead">${princessSVG('happy',{head:true})}</span>Hi ${esc(nm())}!</div>${ibtn('music',S.music?ICON.music:ICON.musicOff,S.music?'Music on':'Music off')}</div>
   <div class="cards">
-   <button class="card pick" style="--c:${pal(7)[0]};--cd:${pal(7)[1]}" data-act="pick" data-arg="${recommend()}"><div class="art">${princessImg(true)}</div><div class="pickt"><small>Princess picks for you</small><div class="glyph sm">${esc(ACT_NAME[recommend()])}</div></div>${ICON.play}</button>
+   <button class="card pick" style="--c:${pal(7)[0]};--cd:${pal(7)[1]}" data-act="pick" data-arg="${recommend()}"><div class="art">${princessImg(true)}</div><div class="pickt"><small>Jean picks for you</small><div class="glyph sm">${esc(ACT_NAME[recommend()])}</div></div>${ICON.play}</button>
    <button class="card" style="--c:${pal(5)[0]};--cd:${pal(5)[1]}" data-act="menu" data-arg="letters"><div class="art">${charSVG('a','A')}${charSVG('b','b')}</div><div class="glyph sm">Letters</div></button>
    <button class="card" style="--c:${pal(3)[0]};--cd:${pal(3)[1]}" data-act="menu" data-arg="numbers"><div class="art">${digitSVG(3)}${digitSVG(7)}</div><div class="glyph sm">Numbers</div></button>
    <button class="card" style="--c:${pal(6)[0]};--cd:${pal(6)[1]}" data-act="menu" data-arg="multiply"><div class="art">${stackSVG(3,{col:2,face:false})}<span class="glyph sm">×</span>${stackSVG(4,{col:4,face:false})}</div><div class="glyph sm">Multiply</div></button>
@@ -1068,9 +1102,9 @@ const SH_SHAPES=[{n:'circle'},{n:'square'},{n:'triangle'},{n:'star'},{n:'heart'}
 const SH_PATH={circle:'<circle cx="50" cy="50" r="38"/>',square:'<rect x="14" y="14" width="72" height="72" rx="6"/>',triangle:'<path d="M50 10L92 86H8Z"/>',star:'<path d="M50 6L62 36L94 38L69 58L77 90L50 72L23 90L31 58L6 38L38 36Z"/>',heart:'<path d="M50 88C10 58 6 32 22 20Q38 10 50 30Q62 10 78 20Q94 32 90 58Q80 74 50 88Z"/>',rectangle:'<rect x="6" y="26" width="88" height="48" rx="6"/>',oval:'<ellipse cx="50" cy="50" rx="44" ry="28"/>',diamond:'<path d="M50 6L90 50L50 94L10 50Z"/>'};
 const shapeSVG=(s,col)=>{const c=(SH_COL.find(x=>x.n===col)||{c:'#B8C2DA'}).c;return `<svg viewBox="0 0 100 100" class="art" aria-hidden="true"><g fill="${c}" stroke="#1B2A55" stroke-width="3.5" stroke-linejoin="round">${SH_PATH[s]}</g></svg>`};
 
-/* ---------- the princess: Princess Rosa, a flat cartoon girl with curly brown hair, a teal bow, a gold crown, a pink and yellow gown and a star wand ---------- */
+/* ---------- the princess: Jean, a flat cartoon girl with curly brown hair, a teal bow, a gold crown, a pink and yellow gown and a star wand ---------- */
 const DRESSES=[
- {n:'Princess pink',need:0,a:'#F387A1',d:'#E96A89',b:'#FCD971',c:'#FCDEE0'},
+ {n:'Royal pink',need:0,a:'#F387A1',d:'#E96A89',b:'#FCD971',c:'#FCDEE0'},
  {n:'Sky blue',need:4,a:'#74B4F7',d:'#4A8BE0',b:'#FFF0A0',c:'#E4F2FF'},
  {n:'Lilac',need:10,a:'#B58CF0',d:'#8F62D8',b:'#FFD6F0',c:'#F0E6FF'},
  {n:'Mint green',need:18,a:'#5CCF96',d:'#36AD78',b:'#FFF2A8',c:'#E2FBEE'},
@@ -1862,7 +1896,7 @@ function celebrate({stars,next,leveled,f,id,aw,bonus,combo,speedy,newDress,gift,
   sayParts([f>=7?'Brilliant!':f>=5?'Well done!':"Nice try! Let's keep practising.",
     ...(aw?['You got a new sticker!',...(aw.shiny?['A shiny one!']:[]),...(aw.medals.length?['A special sticker!']:[])]:[]),
     ...(bonus?[gift?'You reached your goal today! Here is a gift.':'And a bonus sticker!']:[]),
-    ...(newDress>0?['The princess has a new gown to wear!']:[]),
+    ...(newDress>0?['Jean has a new gown to wear!']:[]),
     ...(next?[`You unlocked ${who.spoken}!`]:[]),...(rw&&rw.say?rw.say:[]),...(leveled?['And the next questions will be trickier!']:[]),...(f>=7?[`You are a star, ${nm()}!`]:[])]);
   R=null;
 }
@@ -1881,14 +1915,14 @@ const SP=[
  {id:'Zoo',icon:'lion',art:true,list:['elephant','lion','monkey','zebra','tiger','bear','owl','horse']},
  {id:'Fruit',icon:'strawberry',art:true,list:['apple','banana','grapes','orange','pear','watermelon','strawberry','cherry']},
  {id:'Vehicles',icon:'bus',art:true,list:['car','bus','train','airplane','yacht','van','bicycle','firetruck']},
- {id:'Princess',icon:'crown',art:true,list:['crown','castle','rose','butterfly','wand','gem','carriage','unicorn']},
- {id:'Rosa',icon:'wand',pose:true,list:['wand','cheer','wave','think','sparkle','blue','lilac','teal']},
+ {id:'Royal',icon:'crown',art:true,list:['crown','castle','rose','butterfly','wand','gem','carriage','unicorn']},
+ {id:'Jean',icon:'wand',pose:true,list:['wand','cheer','wave','think','sparkle','blue','lilac','teal']},
  /* hidden rare pages: found only through weekly challenges, trophies, the Boss and login streaks */
  {id:'Rare Charms',icon:'🦄',rare:true,list:['🦄','🧚','🔮','🪄','🐉','👸','🌟','💫']},
  {id:'Rare Treasures',icon:'🏰',rare:true,list:['🏰','🦚','🌺','🕊️','🎀','💎','🪽','🧜']}
 ];
 const SORDER=[13,12,0,1,2,3,4,5,6,8,9,10,11,7,14,15];
-/* Princess Rosa stickers: one per pose, three in other gowns */
+/* Jean stickers: one per pose, three in other gowns */
 const ROSA_STK={wand:{dress:0},cheer:{pose:'cheer',dress:0},wave:{pose:'wave',dress:0},think:{pose:'think',dress:0},sparkle:{pose:'sparkle',dress:0},blue:{head:true,dress:1},lilac:{head:true,dress:2},teal:{head:true,dress:5}};
 const rosaStk=k=>princessSVG('happy',ROSA_STK[k]||{});
 const stkFace=(p,j)=>SP[p].art?svgArt(SP[p].list[j]):SP[p].pose?rosaStk(SP[p].list[j]):SP[p].list[j];
@@ -2197,7 +2231,7 @@ app.addEventListener('click',e=>{
   const act=t.dataset.act,arg=t.dataset.arg;
   switch(act){
    case 'setup-save':S.name=$('#nameIn').value.trim();save();screenSplash();break;
-   case 'start':getCtx();startMusic();sfx.pop();if(!S.placed){screenQuizIntro();break}{const lg=window.RW?RW.login():null;screenHome();sayParts([`Hello ${nm()}! I am Princess Rosa.`,...(lg&&lg.say?lg.say:['What shall we play?'])]);if(lg&&lg.toast)showToast(lg.toast)}break;
+   case 'start':getCtx();startMusic();sfx.pop();if(!S.placed){screenQuizIntro();break}{const lg=window.RW?RW.login():null;screenHome();sayParts([`Hello ${nm()}! I am Jean.`,...(lg&&lg.say?lg.say:['What shall we play?'])]);if(lg&&lg.toast)showToast(lg.toast)}break;
    case 'home':R=null;screenHome();break;
    case 'quizgo':startQuiz();break;
    case 'quizskip':S.placed=true;save();screenHome();sayParts(['Hi!','What shall we play?']);break;

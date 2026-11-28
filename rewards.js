@@ -126,7 +126,7 @@ function placeBricks(k){
   const total=PIECES.length;let n=0;
   while(n<k&&S.cplaced<total&&S.bricks>S.cplaced){S.cplaced++;n++}
   save();sfx.pop();
-  if(S.cplaced>=total){S.castles=(S.castles||0)+0;sfx.win();RW.screenCastle(S.cplaced-1,'Castle finished!');sayParts(['Wow! Your castle is finished!','You are a princess builder!']);if(!S._cdone)S._cdone=1}
+  if(S.cplaced>=total){S.castles=(S.castles||0)+0;sfx.win();RW.screenCastle(S.cplaced-1,'Castle finished!');sayParts(['Wow! Your castle is finished!','You are a castle builder!']);if(!S._cdone)S._cdone=1}
   else{RW.screenCastle(S.cplaced-1);if(n)sayParts([pick(['Look at that!','Lovely!','Hooray!','Beautiful!'])])}
 }
 
@@ -217,7 +217,7 @@ RW.finishMix=function(){
   giveBricks(bricks);
   if(rare){badges+=`<div class="row"><div class="hero2">${stickerHTML(rare,{shiny:true,big:true})}</div><div class="badge" style="background:var(--purple);color:#fff;box-shadow:0 4px 0 #6139B0">✨ Rare sticker!</div></div>`;say.push('A rare sticker!')}
   const ev=check();badges+=evHTML(ev);ev.forEach(e=>say.push(e.say));
-  if(newDress>0)say.push('The princess has a new gown to wear!');
+  if(newDress>0)say.push('Jean has a new gown to wear!');
   S.bestCombo=Math.max(S.bestCombo||0,m.maxCombo||0);
   save();R=null;sfx.win();
   const again=kind==='master'?ibtn('master',ICON.playDark,'Play again',m.arg):ibtn(kind==='boss'?'bossgo':'practice',ICON.playDark,'Play again');
