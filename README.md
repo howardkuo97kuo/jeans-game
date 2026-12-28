@@ -1,4 +1,4 @@
-# Jean's Game (Princess Pals)
+# Jean's Game
 
 A letters and numbers game for a young child, built as a single web page.
 
@@ -19,7 +19,7 @@ Also: shapes and colours, and colour patterns (the Shapes card on the home scree
 Princess theme: an original princess (brown hair, gold tiara, red and gold gown) guides the game, with a sunset castle, roses and butterflies behind it and a princess sticker page. The letter and number blocks are still her friends. New: Time (read the clock, find the clock), Animals (names, sounds, where they live), and a Multiply menu (groups, adding up fast, rows and columns, times tables, sharing equally).
 
 Voice tooling: lines the game could not say from `clips.json` are listed in `recorder/missing-lines.txt` (the grown-ups settings can also copy the live list). `python recorder/make_clips.py recorder/missing-lines.txt --voice <the voice used for the existing clips>` makes clips for the missing words so everything sounds like one voice (needs `pip install edge-tts` and internet).
-Princess extras: stars from every round unlock six gowns in the Gowns wardrobe; reaching the daily goal gives a daily gift sticker; the home screen has a "Princess picks for you" card that suggests the next activity.
+Princess extras: stars from every round unlock six gowns in the Gowns wardrobe; reaching the daily goal gives a daily gift sticker; the home screen has a "Jean picks for you" card that suggests the next activity.
 
 ## Princess art
 `art/princess.png` is the original character artwork (background removed); `art/princess-head.png` is a head crop. The other files in `art/` are SVG redraws of the same character in different poses and gowns, generated from `princessSVG()` in `block-pals.html`.
