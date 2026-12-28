@@ -4,10 +4,10 @@ on:
     inputs:
       voice:
         description: Edge TTS voice
-        default: en-GB-SoniaNeural
+        default: en-US-AvaMultilingualNeural
       all:
         description: Redo every clip in this voice (true) or only add missing words (false)
-        default: 'true'
+        default: 'false'
 permissions:
   contents: write
 jobs:

@@ -1381,3 +1381,57 @@ The weekly boss is here! You beat the boss this week! Mixed questions from every
 A rare sticker! You earned bricks for your castle! Get to the top level first! Win it in the weekly challenges! Back to plain! You finished a weekly challenge!
 You won the weekly trophy! Here is a gift for you! days in a row! You earned a brick for your castle! What did he buy? brick bricks castle trophy streak
 Jean
+
+already been being brushes brushing cats chest closes closing cooked cooking corn done eating foot glasses goes having knowing knows laughing louder loudest mouth peach phone potato quest quests quietly quite rice seen shiny speaks swimming taste test toast waiting wearing wears That is all for today! See you tomorrow! Your quests for today! A surprise! A shiny sticker!
+
+It's this one!
+Let's play a quick game!
+You did it!
+Brilliant!
+Great playing!
+Time for a little break.
+Break time is over!
+Let's play again!
+What shall we play?
+Hi!
+Finish the one before first!
+Hello! Let's learn some letters and numbers.
+},{sound:
+Find the letter
+Which one starts with
+starts with which letter?
+s build the word ${word}.`,
+Find the word
+Trace the letter
+Trace the number
+Find the number
+How many can you count?
+Tap each one to count.
+Find the colour
+Find the
+What comes next?
+Find the clock that shows
+Which animal says
+One group
+Tap the group.
+Wow! Your castle is finished!
+You are a castle builder!
+Look at that!
+Lovely!
+Hooray!
+Beautiful!
+You beat the boss this week!
+The weekly boss is here!
+Mixed questions from everything. You can do it!
+Well done!
+You earned bricks for your castle!
+Your castle!
+Let us build a new castle!
+This week!
+Get to the top level first!
+Win it in the weekly challenges!
+You earned a brick for your castle!
+That is all for today!
+A surprise!
+Your quests for today!
+Find the picture for

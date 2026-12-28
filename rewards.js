@@ -111,6 +111,7 @@ const PIECES=[];
   PIECES.push(`<path d="M14 150A130 130 0 0 1 386 150" fill="none" stroke="#F2564B" stroke-width="5" opacity=".7"/><path d="M22 150A122 122 0 0 1 378 150" fill="none" stroke="#FFC928" stroke-width="5" opacity=".7"/><path d="M30 150A114 114 0 0 1 370 150" fill="none" stroke="#4CC152" stroke-width="5" opacity=".7"/><path d="M38 150A106 106 0 0 1 362 150" fill="none" stroke="#3D8BFF" stroke-width="5" opacity=".7"/>`);
 }
 RW.PIECES=PIECES;
+RW.giveRare=()=>giveRare();RW.giveBricks=n=>giveBricks(n);RW.giveAcc=id=>giveAcc(id);
 const castleSVG=(n,last)=>`<svg viewBox="0 0 400 310" class="castle" role="img" aria-label="Your castle, ${n} of ${PIECES.length} pieces built"><rect width="400" height="310" rx="18" fill="#CFEBFF"/><path d="M0 262Q200 244 400 262V310H0Z" fill="#8FD58A"/><path d="M0 276Q200 262 400 276V310H0Z" fill="#6BC46A"/>${PIECES.slice(0,n).map((p,i)=>`<g class="${i===last?'cpop':''}">${p}</g>`).join('')}</svg>`;
 RW.screenCastle=function(last=-1,msg=''){
   stopSay();const total=PIECES.length,left=Math.max(0,(S.bricks||0)-(S.cplaced||0)),done=S.cplaced>=total;
@@ -126,7 +127,7 @@ function placeBricks(k){
   const total=PIECES.length;let n=0;
   while(n<k&&S.cplaced<total&&S.bricks>S.cplaced){S.cplaced++;n++}
   save();sfx.pop();
-  if(S.cplaced>=total){S.castles=(S.castles||0)+0;sfx.win();RW.screenCastle(S.cplaced-1,'Castle finished!');sayParts(['Wow! Your castle is finished!','You are a castle builder!']);if(!S._cdone)S._cdone=1}
+  if(S.cplaced>=total){sfx.win();RW.screenCastle(S.cplaced-1,'Castle finished!');sayParts(['Wow! Your castle is finished!','You are a castle builder!']);if(!S._cdone)S._cdone=1}
   else{RW.screenCastle(S.cplaced-1);if(n)sayParts([pick(['Look at that!','Lovely!','Hooray!','Beautiful!'])])}
 }
 

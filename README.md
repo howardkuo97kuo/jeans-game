@@ -26,3 +26,14 @@ Princess extras: stars from every round unlock six gowns in the Gowns wardrobe; 
 
 ## Block art
 Letter and number blocks are pastel characters (card, big colored glyph, big eyes, arms, feet). `art/blocks.js` is the readable source of `blockSVG()` and `digitSVG()`; the same code is inlined in `block-pals.html`. Counting stacks still use cubes.
+
+## Grown-ups features (extras.js)
+Everything below lives in `extras.js` and in NEW save fields. The save key `blockpals.v1` and every old field are untouched; the first time a v1 or v2 save is opened a raw copy is kept in `blockpals.v1.v1backup` / `blockpals.v1.v2backup`.
+- **Dashboard** (hold the gear, Progress tab): play time today and over 14 days, accuracy per subject (all time and last 7 days), weak spots with a "practice these" button. Play time and per-subject days count from the day this version is installed.
+- **Daily time limit** (Settings): 15 to 60 minutes. A round in progress can be finished; the next one waits until tomorrow. "+10 minutes today" in Settings. The existing break reminder still works.
+- **Players** (Settings): several players, each with their own progress. Player 1 is always the original save (`blockpals.v1`); others use `blockpals.v1.p2`, `.p3` ... and the list is in `blockpals.profiles` (only written once a second player exists). With two or more players the start screen shows who is playing.
+- **Backup** (Settings): copy a backup code or download a file, import it on another device. Importing keeps a safety copy of what was on the device (`blockpals.prebackup.*`, last 3).
+- **Offline / home screen**: `sw.js` precaches the game; Settings shows whether offline mode is ready. PNG icons are in `art/` for iPhone and Android.
+- **Daily quests**: three small quests a day (shown on the home screen). Finishing all three gives a surprise chest.
+- **Sound and animation**: richer chimes (rising with a streak), star showers on streaks and round ends, Jean dances on the result screen. "Calm mode" in Settings turns the showers off.
+- **Chinese + English** (Settings, Language): menus and picture names also show Chinese; tapping a Chinese word reads it with the device's own Chinese voice. New activity "Word Match" (picture or Chinese to the English word, about 110 words) and about 30 more "Finish the Sentence" questions. New spoken words are listed in `recorder/missing-lines.txt`; run the Make voice clips action with `all` set to false to add them.
