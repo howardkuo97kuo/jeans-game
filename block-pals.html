@@ -334,9 +334,20 @@ svg.art{display:block;width:100%;height:100%;overflow:visible}
 .pbubble{position:absolute;right:0;top:calc(100% + 12px);transform-origin:90% 0;white-space:nowrap;background:#fff;color:var(--ink);font:700 clamp(14px,3vmin,22px) var(--f-display);padding:6px 14px;border-radius:18px;box-shadow:0 4px 0 var(--sky2);animation:bubbleIn 2.4s ease both;pointer-events:none}
 .pbubble::after{content:"";position:absolute;right:22px;bottom:100%;border:7px solid transparent;border-bottom-color:#fff}
 @keyframes bubbleIn{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.05)}18%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
-.princess-hero{position:relative}
-.princess-hero::before,.princess-hero::after{content:"";position:absolute;width:16%;aspect-ratio:1;background:#FFD45C;clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%);animation:twinkle 1.8s ease-in-out infinite}
-.princess-hero::before{left:-6%;top:12%}.princess-hero::after{right:-4%;top:30%;animation-delay:.9s;background:#FF8FB5}
+.princess-hero{position:relative;cursor:pointer}
+.princess-hero::before,.princess-hero::after{content:"❄️";position:absolute;font:clamp(18px,3.6vmin,30px) var(--f-emoji);animation:twinkle 1.8s ease-in-out infinite;pointer-events:none}
+.princess-hero::before{left:-8%;top:12%}.princess-hero::after{right:-6%;top:32%;animation-delay:.9s}
+.princess-hero.big{filter:drop-shadow(0 8px 22px rgba(90,184,245,.55))}
+.elsa-emo{position:absolute;top:-6px;right:-10px;background:#fff;border:2px solid #8CD6FF;border-radius:999px;padding:2px 8px;font:700 clamp(14px,3vmin,20px) var(--f-display);color:#1B2A55;box-shadow:0 4px 10px rgba(27,42,85,.18);pointer-events:none;animation:pop .35s ease}
+.buddy .elsa-emo{top:-8px;right:-14px;padding:1px 6px;font-size:14px}
+.princess-hero.elsa-cheer{animation:elsaCheer .9s ease}
+.princess-hero.elsa-dance{animation:elsaDance 1.3s ease}
+.princess-hero.elsa-sparkle{animation:elsaSparkle .85s ease}
+.princess-hero.elsa-think{animation:elsaThink .95s ease}
+@keyframes elsaCheer{0%{transform:scale(1)}30%{transform:translateY(-18px) scale(1.08) rotate(-4deg)}60%{transform:translateY(-6px) scale(1.04) rotate(4deg)}100%{transform:scale(1)}}
+@keyframes elsaDance{0%{transform:scale(1) rotate(0)}35%{transform:translateY(-14px) scale(1.06) rotate(-8deg)}70%{transform:translateY(-10px) scale(1.06) rotate(360deg)}100%{transform:scale(1) rotate(360deg)}}
+@keyframes elsaSparkle{0%,100%{transform:scale(1);filter:drop-shadow(0 8px 22px rgba(90,184,245,.55))}50%{transform:scale(1.1);filter:drop-shadow(0 0 32px rgba(170,235,255,.95))}}
+@keyframes elsaThink{0%,100%{transform:rotate(0)}35%,65%{transform:rotate(-7deg) translateY(-4px)}}
 .hphead{animation:bob 3s ease-in-out infinite}
 .card.pick{grid-column:1/-1;flex-direction:row;gap:clamp(12px,3vmin,28px);min-height:clamp(110px,20vmin,200px)}
 .card.pick .art{min-height:0}.card.pick .art svg.princess,.card.pick .art img.princess{width:clamp(70px,16vmin,150px);height:auto}
@@ -1011,7 +1022,7 @@ function screenSetup(){
 }
 function screenSplash(){
   render(`<div class="splash"><div class="logo"><b>Jean's</b> <i>Game</i></div>
-  <div class="row cast"><div class="side">${charSVG('A','A')}</div><div class="princess-hero big">${princessImg()}</div><div class="side">${charSVG('b','b')}</div></div>
+  <div class="row cast"><div class="side">${charSVG('A','A')}</div><div class="princess-hero big" data-act="elsatap" title="Tap Elsa!">${princessImg()}</div><div class="side">${charSVG('b','b')}</div></div>
   <button class="bigplay" data-act="start" aria-label="Play">${ICON.play}</button></div>`);
 }
 function homeStickers(){
@@ -1027,7 +1038,7 @@ function goalRing(){
 }
 function screenHome(){
   stopSay();
-  render(`<div class="home"><div class="hellorow">${goalRing()}<div class="hello"><span class="hphead">${princessSVG('happy',{head:true})}</span>Hi ${esc(nm())}!</div>${ibtn('music',S.music?ICON.music:ICON.musicOff,S.music?'Music on':'Music off')}</div>
+  render(`<div class="home"><div class="hellorow">${goalRing()}<div class="hello"><span class="hphead" data-act="elsatap">${princessImg(true)}</span>Hi ${esc(nm())}!</div>${ibtn('music',S.music?ICON.music:ICON.musicOff,S.music?'Music on':'Music off')}</div>
   <div class="cards">
    <button class="card pick" style="--c:${pal(7)[0]};--cd:${pal(7)[1]}" data-act="pick" data-arg="${recommend()}"><div class="art">${princessImg(true)}</div><div class="pickt"><small>Jean picks for you</small><div class="glyph sm">${esc(ACT_NAME[recommend()])}</div></div>${ICON.play}</button>
    <button class="card" style="--c:${pal(5)[0]};--cd:${pal(5)[1]}" data-act="menu" data-arg="letters"><div class="art">${charSVG('a','A')}${charSVG('b','b')}</div><div class="glyph sm">Letters</div></button>
@@ -1144,8 +1155,8 @@ const pStar5=(x,y,r,f)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Mat
 /* arm: skin stroke from shoulder to hand */
 const pArm=(d,hx,hy)=>`<path d="${d}" fill="none" stroke="${P_SKIN}" stroke-width="30" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="19" fill="${P_SKIN}"/>`;
 const pWand=(x1,y1,x2,y2,sr=36)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${P_TEAL}" stroke-width="10" stroke-linecap="round"/>${pStar5(x2,y2-sr*.35,sr,P_GOLD)}`;
-/* the front princess artwork (Elsa-inspired ice princess) is used on the splash and home screens; other gowns use the redrawn SVG */
-const princessImg=(head)=>(S.dress||0)===0&&!S.acc?`<img class="princess pimg" src="art/elsa${head?'-head':''}.svg" alt="" draggable="false">`:princessSVG('happy',head?{head:true}:{});
+/* the front princess artwork (Elsa from Frozen) is used on the splash, home, buddy, and celebration screens; other gowns use the redrawn SVG */
+const princessImg=(head)=>(S.dress||0)===0&&!S.acc?`<img class="princess pimg" src="art/elsa${head?'-head':''}.png" alt="Elsa" draggable="false">`:princessSVG('happy',head?{head:true}:{});
 function princessSVG(mood,opts={}){
   const D=DRESSES[opts.dress!=null?opts.dress:(S.dress||0)]||DRESSES[0];
   const pose=opts.pose||(opts.up?'cheer':'wand'),head=!!opts.head;
@@ -1543,23 +1554,35 @@ function startRound(id,force){
 
 function sparks(el,n){
   for(let i=0;i<n;i++){
-    const sp=document.createElement('i');sp.className='spark';sp.textContent=pick(['⭐','✨','💛','🌟']);
+    const sp=document.createElement('i');sp.className='spark';sp.textContent=pick(['❄️','✨','💙','🌟']);
     const a=Math.random()*6.28,d=50+Math.random()*70;
     sp.style.setProperty('--dx',Math.cos(a)*d+'px');sp.style.setProperty('--dy',Math.sin(a)*d+'px');
     el.appendChild(sp);setTimeout(()=>sp.remove(),950);
   }
 }
+const ELSA_EMO={ok:'✨ Yay!',dance:'❄️ Dance!',nudge:'💭 Hmm?',no:'💙 Try!',sparkle:'🌟 Magic!'};
+function elsaShowEmo(el,key,cls){
+  if(!el)return;
+  const old=el.querySelector('.elsa-emo');if(old)old.remove();
+  if(ELSA_EMO[key])el.insertAdjacentHTML('beforeend',`<span class="elsa-emo">${ELSA_EMO[key]}</span>`);
+  if(cls){el.classList.remove('elsa-cheer','elsa-dance','elsa-sparkle','elsa-think','cheer','wobble','dance','nudge');void el.offsetWidth;el.classList.add(cls)}
+}
 function react(kind){
   if(!R)return;
   const b=$('#buddy'),m=document.querySelector('.stage .mascot');
   if(b&&R.buddy){
-    const L=R.buddy;
-    b.innerHTML=princessSVG(kind==='no'?'oops':kind==='nudge'?'n':'happy',{head:true});
-    b.classList.remove('cheer','wobble','dance','nudge');void b.offsetWidth;
-    b.classList.add(kind==='ok'?'cheer':kind==='dance'?'dance':kind==='nudge'?'nudge':'wobble');
+    const useElsa=(S.dress||0)===0&&!S.acc;
+    if(useElsa){
+      b.innerHTML=princessImg(true);
+      elsaShowEmo(b,kind,kind==='ok'?'cheer':kind==='dance'?'dance':kind==='nudge'?'nudge':'wobble');
+    }else{
+      b.innerHTML=princessSVG(kind==='no'?'oops':kind==='nudge'?'n':'happy',{head:true});
+      b.classList.remove('cheer','wobble','dance','nudge');void b.offsetWidth;
+      b.classList.add(kind==='ok'?'cheer':kind==='dance'?'dance':kind==='nudge'?'nudge':'wobble');
+    }
     if(kind==='ok'||kind==='dance')sparks(b,kind==='dance'?14:8);else if(kind==='nudge')sparks(b,3);
     clearTimeout(b._t);
-    b._t=setTimeout(()=>{b.innerHTML=princessSVG('n',{head:true});b.classList.remove('cheer','wobble','dance','nudge')},kind==='dance'?1500:1000);
+    b._t=setTimeout(()=>{b.innerHTML=useElsa?princessImg(true):princessSVG('n',{head:true});b.classList.remove('cheer','wobble','dance','nudge')},kind==='dance'?1500:1000);
   }
   if(m){m.classList.remove('hop','wobble');void m.offsetWidth;m.classList.add(kind==='no'?'wobble':'hop')}
 }
@@ -1773,7 +1796,7 @@ function renderQ(){
     :q.kind==='order'?`<div class="slots wslots" id="slots">${q.words.map(()=>'<div class="slot"></div>').join('')}</div>`:'';
   const lname=Object.fromEntries(Object.entries(LNAME).map(([k,v])=>[v,k.toUpperCase()])),sy=(q.say||[]).filter(x=>typeof x==='string'||(x&&x.sound));
   const ptxt=q.ptext!==undefined?q.ptext:sy.map((x,i)=>typeof x!=='string'?`<b>${esc(x.sound.toUpperCase())}</b>`:/letter$/i.test(sy[i-1]||'')&&lname[x.toLowerCase()]?`<b>${lname[x.toLowerCase()]}</b>`:esc(x)).join(' ').trim();
-  render(`<div class="topbar">${ibtn('leave',ICON.back,'Back')}<div class="pips">${pips}</div><div class="buddy" id="buddy">${princessSVG('n',{head:true})}</div>${ibtn('replay',ICON.speaker,'Hear again')}</div>
+  render(`<div class="topbar">${ibtn('leave',ICON.back,'Back')}<div class="pips">${pips}</div><div class="buddy" id="buddy">${princessImg(true)}</div>${ibtn('replay',ICON.speaker,'Hear again')}</div>
   ${ptxt&&q.kind!=='build'?`<div class="qprompt">${ptxt}</div>`:''}
   <div class="stage">${q.stage}${slots}</div><div class="choices" id="choices">${ch}</div>`);
   setTimeout(()=>{if(R&&R.cur===q)sayParts(q.say)},300);
@@ -1909,7 +1932,7 @@ function celebrate({stars,next,leveled,f,id,aw,bonus,combo,speedy,newDress,gift,
   const who=next?nameOf(next):null;
   render(`<div class="celebrate"><div class="confetti">${conf}</div>
    <div class="stars">${[0,1,2].map(i=>ICON.star(i<stars)).join('')}</div>
-   <div class="row cast"><div class="princess-hero">${princessSVG('happy',{pose:'cheer'})}</div>${next?`<div class="hero" data-act="hello" data-arg="${next}">${blockFor(next)}</div>`:''}${aw?`<div class="hero2">${stickerHTML(aw.id,{shiny:aw.shiny,big:true})}</div>`:''}${bonus?`<div class="hero2">${stickerHTML(bonus,{shiny:true,big:true})}</div>`:''}</div>
+   <div class="row cast"><div class="princess-hero elsa-cheer" data-act="elsatap">${princessImg()}</div>${next?`<div class="hero" data-act="hello" data-arg="${next}">${blockFor(next)}</div>`:''}${aw?`<div class="hero2">${stickerHTML(aw.id,{shiny:aw.shiny,big:true})}</div>`:''}${bonus?`<div class="hero2">${stickerHTML(bonus,{shiny:true,big:true})}</div>`:''}</div>
    <div class="row">${next?'<div class="badge">New block!</div>':'<div class="badge">You have every block!</div>'}${aw?`<div class="badge" style="background:var(--pink);color:#fff;box-shadow:0 4px 0 #C84682">${aw.shiny?'Shiny sticker!':'New sticker!'}</div>`:''}${leveled?'<div class="badge" style="background:var(--green);color:#fff;box-shadow:0 4px 0 #2E8F34">Level up!</div>':''}${combo>=4?`<div class="badge" style="background:var(--orange);color:#fff;box-shadow:0 4px 0 #C46E10">${combo} in a row!</div>`:''}${speedy>=4?'<div class="badge" style="background:var(--blue);color:#fff;box-shadow:0 4px 0 #21509E">Speedy!</div>':''}${bonus?`<div class="badge" style="background:var(--pink);color:#fff;box-shadow:0 4px 0 #C84682">${gift?'Daily gift!':'Bonus sticker!'}</div>`:''}${newDress>0?'<div class="badge" style="background:var(--purple);color:#fff;box-shadow:0 4px 0 #6139B0">New gown!</div>':''}</div>
    ${rw&&rw.html?rw.html:''}
    ${aw&&aw.medals.length?`<div class="row">${aw.medals.map(m=>stickerHTML(m,{shiny:true})).join('')}<div class="badge" style="background:var(--purple);color:#fff;box-shadow:0 4px 0 #6139B0">Special sticker!</div></div>`:''}
@@ -2283,6 +2306,16 @@ app.addEventListener('click',e=>{
    case 'count':countObj(t);break;
    case 'hello':{const w=nameOf(arg);sayParts(w.say);t.animate&&t.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:400});break}
    case 'testvoice':sayParts(["Hello! Let's learn some letters and numbers.",{sound:'b'},{sound:'s'}]);break;
+   case 'elsatap':{
+     const moods=[['ok','elsa-cheer'],['dance','elsa-dance'],['sparkle','elsa-sparkle'],['nudge','elsa-think']];
+     const i=((t._em||0)%moods.length);t._em=i+1;
+     const [emo,cls]=moods[i];
+     getCtx();sfx.pop();
+     elsaShowEmo(t,emo,cls);
+     sparks(t,10);
+     clearTimeout(t._et);t._et=setTimeout(()=>{const e=t.querySelector('.elsa-emo');if(e)e.remove();t.classList.remove('elsa-cheer','elsa-dance','elsa-sparkle','elsa-think')},1400);
+     break;
+   }
    default:if(window.RW)RW.click(act,arg,t);break;
    case 'reset':
      if(Date.now()-resetArm<4000){const keep=S.name;S=defaults();S.name=keep;save();screenParent('Progress reset.')}
