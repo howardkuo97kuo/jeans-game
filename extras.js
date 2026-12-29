@@ -12,8 +12,8 @@ const dayRec=()=>{S.days=S.days||{};const k=dayKey();return S.days[k]||(S.days[k
 const hashX=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
 
 /* ======================= subjects ======================= */
-const SUBJ=[['L','Letters','字母與英文','letters'],['N','Numbers','數字','numbers'],['M','Multiply','乘法','multiply'],['T','Time','時間','time'],['A','Animals','動物','animals'],['S','Shapes','形狀','shapes']];
-const MENU2S={letters:'L',numbers:'N',multiply:'M',time:'T',animals:'A',shapes:'S'};
+const SUBJ=[['L','Letters','字母與英文','letters'],['Z','Zhuyin','注音符號','zhuyin'],['N','Numbers','數字','numbers'],['M','Multiply','乘法','multiply'],['T','Time','時間','time'],['A','Animals','動物','animals'],['S','Shapes','形狀','shapes']];
+const MENU2S={letters:'L',zhuyin:'Z',numbers:'N',multiply:'M',time:'T',animals:'A',shapes:'S'};
 const subjOf=id=>MENU2S[menuOfAct(id)]||'O';
 
 /* ======================= play time, per-subject stats, quests: one hook on every answered question ======================= */

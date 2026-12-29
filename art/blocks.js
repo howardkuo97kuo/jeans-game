@@ -39,13 +39,13 @@ function blkArm(side,pose,c){
 }
 function blkFace(mood,c){
   const INK='#1B2A55';
-  const eye=(x,look)=>{const px=x+(look?look[0]:0),py=71+(look?look[1]:0);
-    return `<ellipse class="eye" cx="${x}" cy="70" rx="11" ry="12" fill="#fff" stroke="${c.e}" stroke-width="1.6"/><circle cx="${px}" cy="${py}" r="8.2" fill="${c.i}"/><circle cx="${px}" cy="${py}" r="4.6" fill="${INK}"/><circle cx="${px-2.4}" cy="${py-2.8}" r="2.3" fill="#fff"/><circle cx="${px+2.6}" cy="${py+2.6}" r="1.1" fill="#fff"/>`};
-  const arc=x=>`<path d="M${x-9} 73Q${x} 58 ${x+9} 73" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
-  const smile=`<path d="M40 83Q50 96 60 83z" fill="#7A1F2B" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M44.5 89.5Q50 86 55.5 89.5Q50 94.5 44.5 89.5z" fill="#FF7FA8"/>`;
-  const cheeks=`<ellipse cx="-23" cy="84" rx="5.5" ry="3.4" fill="#FF7FA8" opacity=".45"/><ellipse cx="23" cy="84" rx="5.5" ry="3.4" fill="#FF7FA8" opacity=".45"/>`;
+  const eye=(x,look)=>{const px=x+(look?look[0]:0),py=71+(look?look[1]:0),s=x<0?-1:1;
+    return `<ellipse class="eye" cx="${x}" cy="70" rx="11.5" ry="12.5" fill="#fff" stroke="${c.e}" stroke-width="1.6"/><path d="M${x-11} 65A11.5 12.5 0 0 1 ${x+11} 65Q${x} 61 ${x-11} 65Z" fill="#DCE8F8" opacity=".55"/><circle cx="${px}" cy="${py}" r="8.4" fill="${c.i}"/><circle cx="${px}" cy="${py+.5}" r="4.8" fill="${INK}"/><circle cx="${px-2.6}" cy="${py-3}" r="2.6" fill="#fff"/><circle cx="${px+2.8}" cy="${py+2.6}" r="1.2" fill="#fff"/><path d="M${x-11.5} 67Q${x} 54 ${x+11.5} 67" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><path d="M${x+s*11} 66l${s*4} -4" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`};
+  const arc=x=>`<path d="M${x-9} 73Q${x} 57 ${x+9} 73" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+  const smile=`<path d="M40 83Q50 96 60 83z" fill="#8A2030" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M44.5 89.5Q50 86 55.5 89.5Q50 94.5 44.5 89.5z" fill="#FF7FA8"/>`;
+  const cheeks=`<ellipse cx="-23" cy="84" rx="6" ry="3.6" fill="#FF7FA8" opacity=".55"/><ellipse cx="23" cy="84" rx="6" ry="3.6" fill="#FF7FA8" opacity=".55"/>`;
   let eyes,mouth,extra='';
-  if(mood==='happy'){eyes=arc(-14)+arc(14);mouth=`<path d="M38 80Q50 100 62 80z" fill="#7A1F2B" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M43 90Q50 85 57 90Q50 97 43 90z" fill="#FF7FA8"/>`}
+  if(mood==='happy'){eyes=arc(-14)+arc(14);mouth=`<path d="M38 80Q50 100 62 80z" fill="#8A2030" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M43 90Q50 85 57 90Q50 97 43 90z" fill="#FF7FA8"/>`}
   else if(mood==='oops'){eyes=eye(-14)+eye(14);mouth=`<path d="M41 90Q45 82 50 87Q55 92 59 84" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`;
     extra=`<path d="M-24 56L-6 60M24 56L6 60" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/><path d="M34 50Q40 60 34 66Q28 60 34 50z" fill="#8FD3FF" stroke="#3D8BFF" stroke-width="1.5"/>`}
   else if(mood==='think'){eyes=eye(-14,[-2.2,-3])+eye(14,[-2.2,-3]);mouth=`<path d="M43 87Q51 83 58 88" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`;
